@@ -1,0 +1,15 @@
+services:
+  api:
+    build: .
+    command: uvicorn backend.main:app --host 0.0.0.0 --port 8000
+    ports: ["8000:8000"]
+    environment:
+      DATABASE_URL: sqlite:///./data/fraudshield.db
+    volumes: ["./data:/app/data", "./models:/app/models"]
+  dashboard:
+    build: .
+    command: streamlit run frontend/app.py --server.address 0.0.0.0 --server.port 8501
+    ports: ["8501:8501"]
+    environment:
+      API_URL: http://api:8000/api/v1
+    depends_on: [api]
